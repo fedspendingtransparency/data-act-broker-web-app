@@ -67,15 +67,15 @@ describe('permissionsHelper', () => {
     });
     describe('checkFabsPublishPermissions', () => {
         it('should return true when admin is truthy', () => {
-            const admin = permissionsHelper.checkFabsPublishPermissions(getSession(true, []));
+            const admin = permissionsHelper.checkFabsPublishPermissions(getSession(true, []), 'test');
             expect(admin).toEqual(true);
         });
         it('should return true when session.admin is falsy but role is fabs', () => {
             const authorizedRole = getSession(false, [getRole('test', 'fabs')]);
             const unauthorizedRole = getSession(false, [getRole('test', 'test')]);
 
-            const fabsSession = permissionsHelper.checkFabsPublishPermissions(authorizedRole);
-            const invalidSession = permissionsHelper.checkFabsPublishPermissions(unauthorizedRole);
+            const fabsSession = permissionsHelper.checkFabsPublishPermissions(authorizedRole, 'test');
+            const invalidSession = permissionsHelper.checkFabsPublishPermissions(unauthorizedRole, 'test');
 
             expect(fabsSession).toEqual(true);
             expect(invalidSession).toEqual(false);
@@ -84,8 +84,8 @@ describe('permissionsHelper', () => {
             const authorizedRole = getSession(false, [getRole('test', 'editfabs')]);
             const unauthorizedRole = getSession(false, [getRole('test', 'test')]);
 
-            const fabsSession = permissionsHelper.checkFabsPublishPermissions(authorizedRole);
-            const invalidSession = permissionsHelper.checkFabsPublishPermissions(unauthorizedRole);
+            const fabsSession = permissionsHelper.checkFabsPublishPermissions(authorizedRole, 'test');
+            const invalidSession = permissionsHelper.checkFabsPublishPermissions(unauthorizedRole, 'test');
 
             expect(fabsSession).toEqual(false);
             expect(invalidSession).toEqual(false);
