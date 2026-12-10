@@ -472,7 +472,7 @@ const UploadFabsFileValidation = ({
                 );
             }
         }
-        else if (PermissionsHelper.checkFabsPublishPermissions(session)) {
+        else if (PermissionsHelper.checkFabsPublishPermissions(session, agency)) {
             const disabled = status !== "finished";
             const disabledClass = disabled ? ' us-da-disabled-button' : '';
             // User has permissions to publish this unpublished submission
