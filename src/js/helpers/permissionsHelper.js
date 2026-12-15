@@ -26,7 +26,7 @@ export const checkFabsPermissions = (session) => {
         || affiliation.permission === 'editfabs'));
 };
 
-export const checkFabsPublishPermissions = (session) => {
+export const checkFabsPublishPermissions = (session, agencyName) => {
     if (session.admin) {
         return true;
     }
@@ -34,7 +34,8 @@ export const checkFabsPublishPermissions = (session) => {
         return false;
     }
     const { affiliations } = session.user;
-    return !!(affiliations.find((affiliation) => affiliation.permission === 'fabs'));
+    return !!(affiliations.find((affiliation) =>
+        affiliation.agency_name === agencyName && affiliation.permission === 'fabs'));
 };
 
 export const checkAgencyPermissions = (session, agencyName) => {
