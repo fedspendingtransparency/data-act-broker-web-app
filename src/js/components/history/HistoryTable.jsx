@@ -61,16 +61,16 @@ const HistoryTable = (props) => {
             .then((res) => {
                 window.open(res.data.url);
                 setWarning({
-                        active: false
+                    active: false
                 });
             })
             .catch((err) => {
                 console.error(err);
                 setWarning({
-                        active: true,
-                        type: 'danger',
-                        header: 'History Error',
-                        body: err.response.data.message
+                    active: true,
+                    type: 'danger',
+                    header: 'History Error',
+                    body: err.response.data.message
                 });
             });
     };
@@ -84,25 +84,25 @@ const HistoryTable = (props) => {
             historyId = publications[active].publish_history_id;
         }
         setWarning({
-                active: true,
-                type: 'warning',
-                header: 'Zipping File. Please Wait',
-                body: 'Zipping files and retreiving zip from server. Please wait.'
+            active: true,
+            type: 'warning',
+            header: 'Zipping File. Please Wait',
+            body: 'Zipping files and retreiving zip from server. Please wait.'
         });
         SubmissionListHelper.getSubmissionZip(props.submissionID, historyId, activeType)
             .then((res) => {
                 window.open(res.data.url);
                 setWarning({
-                        active: false
+                    active: false
                 });
             })
             .catch((err) => {
                 console.error(err);
                 setWarning({
-                        active: true,
-                        type: 'danger',
-                        header: 'History Error',
-                        body: err.response.data.message
+                    active: true,
+                    type: 'danger',
+                    header: 'History Error',
+                    body: err.response.data.message
                 });
             });
     };
