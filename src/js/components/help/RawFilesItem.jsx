@@ -3,7 +3,6 @@
  * Created by Alisa Burdeyny 9/03/21
  */
 
-import React from 'react';
 import PropTypes from 'prop-types';
 
 const propTypes = {
@@ -12,43 +11,29 @@ const propTypes = {
     itemAction: PropTypes.func
 };
 
-const defaultProps = {
-    item: { id: null, label: '' },
-    currentLevel: '',
-    itemAction: null
+const RawFilesItem = ({item = { id: null, label: '' }, currentLevel = '', itemAction = null}) => {
+    const clickAction = () => {
+        itemAction(currentLevel, item.id, item.label);
+    };
+
+    let filePrefix = '';
+    if (currentLevel === 'download') {
+        if (item.filetype === 'FABS') {
+            filePrefix = `Submission ${item.submission_id}: `;
+        }
+        else {
+            filePrefix = `File ${item.filetype}: `;
+        }
+    }
+    return (
+        <div className="raw-files-item">
+            {filePrefix}
+            <button onClick={clickAction} className="raw-files-button">
+                {item.label}
+            </button>
+        </div>
+    );
 };
 
-export default class RawFilesItem extends React.Component {
-    constructor(props) {
-        super(props);
-
-        this.itemAction = this.itemAction.bind(this);
-    }
-
-    itemAction() {
-        this.props.itemAction(this.props.currentLevel, this.props.item.id, this.props.item.label);
-    }
-
-    render() {
-        let filePrefix = '';
-        if (this.props.currentLevel === 'download') {
-            if (this.props.item.filetype === 'FABS') {
-                filePrefix = `Submission ${this.props.item.submission_id}: `;
-            }
-            else {
-                filePrefix = `File ${this.props.item.filetype}: `;
-            }
-        }
-        return (
-            <div className="raw-files-item">
-                {filePrefix}
-                <button onClick={this.itemAction} className="raw-files-button">
-                    {this.props.item.label}
-                </button>
-            </div>
-        );
-    }
-}
-
 RawFilesItem.propTypes = propTypes;
-RawFilesItem.defaultProps = defaultProps;
+export default RawFilesItem;
