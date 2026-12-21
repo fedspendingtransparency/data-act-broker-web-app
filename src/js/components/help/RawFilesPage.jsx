@@ -3,7 +3,7 @@
  * Created by Alisa Burdeyny 9/03/21
  */
 
-import React from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import * as HelpHelper from 'helpers/helpHelper';
 
@@ -19,45 +19,31 @@ const propTypes = {
     helpOnly: PropTypes.bool
 };
 
-const defaultProps = {
-    session: {},
-    type: '',
-    helpOnly: false
-};
+const RawFilesPage = ({session = {}, type = '', helpOnly = false}) => {
+    const [fileType, setFileType] = useState({ id: null, label: '' });
+    const [agency, setAgency] = useState({ id: null, label: '' });
+    const [year, setYear] = useState({ id: null, label: '' });
+    const [period, setPeriod] = useState({ id: null, label: '' });
+    const [currentList, setCurrentList] = useState([
+        { id: 'dabs', label: 'Raw Data Accountability Broker Submission (DABS) Files' },
+        { id: 'fabs', label: 'Raw Financial Assistance Broker Submission (FABS) Files' }
+    ]);
 
-export default class RawFilesPage extends React.Component {
-    constructor(props) {
-        super(props);
-
-        this.state = {
-            fileType: { id: null, label: '' },
-            agency: { id: null, label: '' },
-            year: { id: null, label: '' },
-            period: { id: null, label: '' },
-            currentList: [
-                { id: 'dabs', label: 'Raw Data Accountability Broker Submission (DABS) Files' },
-                { id: 'fabs', label: 'Raw Financial Assistance Broker Submission (FABS) Files' }
-            ]
-        };
-
-        this.stateReset = this.stateReset.bind(this);
-        this.itemAction = this.itemAction.bind(this);
-        this.getDrilldownLevel = this.getDrilldownLevel.bind(this);
-    }
-
-    getDrilldownLevel(currState) {
-        const tmpState = currState;
+    const getDrilldownLevel = (tmpState) => {
         HelpHelper.rawFilesDrilldown(tmpState.fileType.id, tmpState.agency.id, tmpState.year.id, tmpState.period.id)
             .then((res) => {
-                tmpState.currentList = res.data;
-                this.setState({ ...tmpState });
+                setFileType(tmpState.fileType);
+                setAgency(tmpState.agency);
+                setYear(tmpState.year);
+                setPeriod(tmpState.period);
+                setCurrentList(res.data);
             })
             .catch((error) => {
                 console.error(error);
             });
-    }
+    };
 
-    itemAction(level, id, label) {
+    const itemAction = (level, id, label) => {
         if (level === 'download') {
             HelpHelper.downloadPublishedFile(id)
                 .then((res) => {
@@ -68,65 +54,74 @@ export default class RawFilesPage extends React.Component {
                 });
         }
         else {
-            const tmpState = Object.assign({}, this.state);
-            tmpState[level] = { id, label };
-            this.getDrilldownLevel(tmpState);
+            const tmpState = {
+                fileType: fileType,
+                agency: agency,
+                year: year,
+                period: period
+            };
+            tmpState[level] = {id, label};
+            getDrilldownLevel(tmpState);
         }
-    }
+    };
 
-    stateReset(newState) {
+    const stateReset = (newState) => {
         if (newState.fileType.id === null) {
-            const tmpState = newState;
-            tmpState.currentList = [
+            setFileType(newState.fileType);
+            setAgency(newState.agency);
+            setYear(newState.year);
+            setPeriod(newState.period);
+            setCurrentList([
                 { id: 'dabs', label: 'Raw Data Broker (DABS) Files' },
                 { id: 'fabs', label: 'Raw Financial Assistance (FABS) Files' }
-            ];
-            this.setState({ ...tmpState });
+            ]);
         }
         else {
-            this.getDrilldownLevel(newState);
+            getDrilldownLevel(newState);
         }
-    }
+    };
 
-    render() {
-        const activeTab = this.props.type === 'fabs' ? 'FABSHelp' : 'help';
-        const color = this.props.type === 'fabs' ? 'teal' : 'dark';
-        return (
-            <div className="usa-da-help-style-page" name="top">
-                <div className="usa-da-page-content">
-                    <Navbar activeTab={activeTab} type={this.props.type} logoOnly={this.props.helpOnly} />
-                    <div className={`usa-da-content-${color} mb-60`}>
-                        <div className="container">
-                            <div className="row usa-da-page-title">
-                                <div className="col-md-12 mt-40 mb-20">
-                                    <div className="display-2" data-contentstart="start" tabIndex={-1}>
-                                        {this.props.type.toUpperCase()} | Raw Files
-                                        <HelpNav
-                                            selected="Raw Files"
-                                            type={this.props.type}
-                                            session={this.props.session} />
-                                    </div>
+    const activeTab = type === 'fabs' ? 'FABSHelp' : 'help';
+    const color = type === 'fabs' ? 'teal' : 'dark';
+    return (
+        <div className="usa-da-help-style-page" name="top">
+            <div className="usa-da-page-content">
+                <Navbar activeTab={activeTab} type={type} logoOnly={helpOnly} />
+                <div className={`usa-da-content-${color} mb-60`}>
+                    <div className="container">
+                        <div className="row usa-da-page-title">
+                            <div className="col-md-12 mt-40 mb-20">
+                                <div className="display-2" data-contentstart="start" tabIndex={-1}>
+                                    {type.toUpperCase()} | Raw Files
+                                    <HelpNav
+                                        selected="Raw Files"
+                                        type={type}
+                                        session={session} />
                                 </div>
                             </div>
                         </div>
-                        <Banner type={this.props.type} />
                     </div>
-                    <div className="container">
-                        <div className="row usa-da-help-page">
-                            <div className="col-md-12">
-                                <RawFilesContent
-                                    {...this.state}
-                                    stateReset={this.stateReset}
-                                    itemAction={this.itemAction} />
-                            </div>
+                    <Banner type={type} />
+                </div>
+                <div className="container">
+                    <div className="row usa-da-help-page">
+                        <div className="col-md-12">
+                            <RawFilesContent
+                                fileType={fileType}
+                                agency={agency}
+                                period={period}
+                                year={year}
+                                currentList={currentList}
+                                stateReset={stateReset}
+                                itemAction={itemAction} />
                         </div>
                     </div>
                 </div>
-                <Footer />
             </div>
-        );
-    }
-}
+            <Footer />
+        </div>
+    );
+};
 
 RawFilesPage.propTypes = propTypes;
-RawFilesPage.defaultProps = defaultProps;
+export default RawFilesPage;
