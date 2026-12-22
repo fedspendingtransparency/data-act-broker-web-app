@@ -3,7 +3,7 @@
   * Created by Minahm Kim 6/12/17
   */
 
-import React from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 
@@ -13,61 +13,46 @@ const propTypes = {
     submissionID: PropTypes.string
 };
 
-const defaultProps = {
-    submissionID: ''
-};
+const HistoryHeader = ({submissionID = ''}) => {
+    const [metadata, setMetadata] = useState(null);
 
-export default class HistoryHeader extends React.Component {
-    constructor(props) {
-        super(props);
+    useEffect(() => {
+        getMetadata();
+    }, []);
 
-        this.isUnmounted = false;
-
-        this.state = {
-            metadata: null
-        };
-    }
-
-    componentDidMount() {
-        ReviewHelper.fetchSubmissionMetadata(this.props.submissionID)
+    const getMetadata = () => {
+        ReviewHelper.fetchSubmissionMetadata(submissionID)
             .then((response) => {
-                this.setState({ metadata: response.data });
+                setMetadata(response.data);
             })
             .catch((err) => {
                 console.error(err);
             });
-        this.isUnmounted = false;
-    }
+    };
 
-    componentWillUnmount() {
-        this.isUnmounted = false;
+    if (!metadata) {
+        return null;
     }
-
-    render() {
-        if (!this.state.metadata) {
-            return null;
-        }
-        const lastValidated = moment.utc(this.state.metadata.last_validated).local().format('MM/DD/YYYY h:mm a');
-        const createdOn = moment.utc(this.state.metadata.created_on).local().format('MM/DD/YYYY');
-        return (
-            <div className="container">
-                <div className="row header">
-                    <div className="col-xs-6">
-                        <p className="metadata">Agency: {this.state.metadata.agency_name}</p>
-                        <p className="metadata">Reporting Period: {this.state.metadata.reporting_period}</p>
-                    </div>
-                    <div className="col-xs-6">
-                        <p className="metadata">Created: {createdOn}</p>
-                        <p className="metadata">Last Validated: {lastValidated}</p>
-                    </div>
-                    <div className="col-xs-12">
-                        <hr />
-                    </div>
+    const lastValidated = moment.utc(metadata.last_validated).local().format('MM/DD/YYYY h:mm a');
+    const createdOn = moment.utc(metadata.created_on).local().format('MM/DD/YYYY');
+    return (
+        <div className="container">
+            <div className="row header">
+                <div className="col-xs-6">
+                    <p className="metadata">Agency: {metadata.agency_name}</p>
+                    <p className="metadata">Reporting Period: {metadata.reporting_period}</p>
+                </div>
+                <div className="col-xs-6">
+                    <p className="metadata">Created: {createdOn}</p>
+                    <p className="metadata">Last Validated: {lastValidated}</p>
+                </div>
+                <div className="col-xs-12">
+                    <hr />
                 </div>
             </div>
-        );
-    }
-}
+        </div>
+    );
+};
 
 HistoryHeader.propTypes = propTypes;
-HistoryHeader.defaultProps = defaultProps;
+export default HistoryHeader;
