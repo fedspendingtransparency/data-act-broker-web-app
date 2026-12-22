@@ -3,7 +3,7 @@
 * Created by Nipun Monga 11/21/16
 */
 
-import React from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
@@ -20,30 +20,19 @@ const propTypes = {
     session: PropTypes.object
 };
 
-const defaultProps = {
-    path: '/help',
-    session: {}
-};
+const HelpPageContainer = ({path = '/help', session = {}, ...props}) => {
+    const [changelog, setChangelog] = useState('');
+    const [technical, setTechnical] = useState('');
+    const [latestRelease, setLatestRelease] = useState('');
+    const [technicalHistory, setTechnicalHistory] = useState('');
+    const [releaseHistory, setReleaseHistory] = useState('');
 
-class HelpPageContainer extends React.Component {
-    constructor(props) {
-        super(props);
+    useEffect(() => {
+        loadChangelog();
+        loadTechnical();
+    }, []);
 
-        this.state = {
-            changelog: '',
-            technical: '',
-            latestRelease: '',
-            technicalHistory: '',
-            releaseHistory: ''
-        };
-    }
-
-    componentDidMount() {
-        this.loadChangelog();
-        this.loadTechnical();
-    }
-
-    loadChangelog() {
+    const loadChangelog = () => {
         const output = {
             body: '',
             latestRelease: '',
@@ -62,18 +51,17 @@ class HelpPageContainer extends React.Component {
                 const data = HelpHelper.parseMarkdown(res.data);
                 output.history = data.body;
                 output.historySections = data.sections;
-                this.setState({
-                    changelog: output.body,
-                    latestRelease: output.latestRelease,
-                    releaseHistory: output.history
-                });
+
+                setChangelog(output.body);
+                setLatestRelease(output.latestRelease);
+                setReleaseHistory(output.history);
             })
             .catch((err) => {
                 console.error(err);
             });
-    }
+    };
 
-    loadTechnical() {
+    const loadTechnical = () => {
         const output = {
             body: '',
             history: '',
@@ -91,60 +79,64 @@ class HelpPageContainer extends React.Component {
                 output.history = data.body;
                 output.historySections = data.sections;
     
-                this.setState({
-                    technical: output.body,
-                    technicalHistory: output.history
-                });
+                setTechnical(output.body);
+                setTechnicalHistory(output.history);
             })
             .catch((err) => {
                 console.error(err);
             });
-    }
+    };
 
-    render() {
-        const currentRoute = this.props.path.toLowerCase();
-        const helpOnly = this.props.session.user.helpOnly;
-        if (currentRoute === '/resources' || currentRoute === '/fabsresources') {
-            return (<ResourcesPage
-                {...this.props}
-                {...this.state}
-                helpOnly={helpOnly} />);
-        }
-        else if (currentRoute === '/rawfiles' || currentRoute === '/fabsrawfiles') {
-            return (<RawFilesPage
-                {...this.props}
-                {...this.state}
-                helpOnly={helpOnly} />);
-        }
-        else if (currentRoute === '/datasources' || currentRoute === '/fabsdatasources') {
-            return (<DataSourcesPage
-                {...this.props}
-                {...this.state}
-                helpOnly={helpOnly} />);
-        }
-        else if (currentRoute === '/history' || currentRoute === '/fabshistory') {
-            return (<HistoryPage
-                {...this.props}
-                {...this.state}
-                history="release"
-                helpOnly={helpOnly} />);
-        }
-        else if (currentRoute === '/technicalhistory' || currentRoute === '/fabstechnicalhistory') {
-            return (<HistoryPage
-                {...this.props}
-                {...this.state}
-                history="technical"
-                helpOnly={helpOnly} />);
-        }
-        return (<HelpPage
-            {...this.props}
-            {...this.state}
+    const currentRoute = path.toLowerCase();
+    const helpOnly = session.user.helpOnly;
+    if (currentRoute === '/resources' || currentRoute === '/fabsresources') {
+        return (<ResourcesPage
+            session={session}
+            {...props}
             helpOnly={helpOnly} />);
     }
-}
+    else if (currentRoute === '/rawfiles' || currentRoute === '/fabsrawfiles') {
+        return (<RawFilesPage
+            session={session}
+            {...props}
+            helpOnly={helpOnly} />);
+    }
+    else if (currentRoute === '/datasources' || currentRoute === '/fabsdatasources') {
+        return (<DataSourcesPage
+            session={session}
+            {...props}
+            helpOnly={helpOnly} />);
+    }
+    else if (currentRoute === '/history' || currentRoute === '/fabshistory') {
+        return (<HistoryPage
+            session={session}
+            {...props}
+            latestRelease={latestRelease}
+            technicalHistory={technicalHistory}
+            releaseHistory={releaseHistory}
+            history="release"
+            helpOnly={helpOnly} />);
+    }
+    else if (currentRoute === '/technicalhistory' || currentRoute === '/fabstechnicalhistory') {
+        return (<HistoryPage
+            session={session}
+            {...props}
+            latestRelease={latestRelease}
+            technicalHistory={technicalHistory}
+            releaseHistory={releaseHistory}
+            history="technical"
+            helpOnly={helpOnly} />);
+    }
+    return (<HelpPage
+        session={session}
+        {...props}
+        changelog={changelog}
+        technical={technical}
+        latestRelease={latestRelease}
+        helpOnly={helpOnly} />);
+};
 
 HelpPageContainer.propTypes = propTypes;
-HelpPageContainer.defaultProps = defaultProps;
 
 export default connect(
     (state) => ({ session: state.session })

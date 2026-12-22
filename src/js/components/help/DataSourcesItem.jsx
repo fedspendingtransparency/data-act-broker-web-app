@@ -3,7 +3,6 @@
  * Created by Alisa Burdeyny 10/07/21
  */
 
-import React from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 
@@ -15,34 +14,24 @@ const propTypes = {
     updatedAt: PropTypes.string
 };
 
-const defaultProps = {
-    title: '',
-    uses: '',
-    description: '',
-    source: null,
-    updatedAt: ''
+const DataSourcesItem = ({title = '', uses = '', description = '', source = null, updatedAt = ''}) => {
+    const updatedDate = updatedAt !== '' ? moment.utc(updatedAt, 'MM/DD/YYYY h:mm:ss') : '';
+    const updatedString = updatedDate !== '' ?
+        `Updated about ${updatedDate.fromNow()} (${updatedDate.local().format('MM/DD/YYYY h:mm:ss')})` :
+        null;
+    return (
+        <div className="data-sources-item">
+            <h3>{title}</h3>
+            <h4>Used In</h4>
+            <p>{uses}</p>
+            <h4>Description</h4>
+            <p>{description}</p>
+            <h4>Data Source</h4>
+            {source}
+            <p className="updated-at">{updatedString}</p>
+        </div>
+    );
 };
 
-export default class DataSourcesItem extends React.Component {
-    render() {
-        const updatedDate = this.props.updatedAt !== '' ? moment.utc(this.props.updatedAt, 'MM/DD/YYYY h:mm:ss') : '';
-        const updatedString = updatedDate !== '' ?
-            `Updated about ${updatedDate.fromNow()} (${updatedDate.local().format('MM/DD/YYYY h:mm:ss')})` :
-            null;
-        return (
-            <div className="data-sources-item">
-                <h3>{this.props.title}</h3>
-                <h4>Used In</h4>
-                <p>{this.props.uses}</p>
-                <h4>Description</h4>
-                <p>{this.props.description}</p>
-                <h4>Data Source</h4>
-                {this.props.source}
-                <p className="updated-at">{updatedString}</p>
-            </div>
-        );
-    }
-}
-
 DataSourcesItem.propTypes = propTypes;
-DataSourcesItem.defaultProps = defaultProps;
+export default DataSourcesItem;
